@@ -6,6 +6,10 @@ import { prisma } from "@/lib/prisma";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/admin/login" },
+  // Hosting platforms like Railway/Render/Fly terminate TLS at a reverse
+  // proxy in front of the app, so the request Host header is theirs, not
+  // ours to pre-approve via AUTH_URL. Trust it.
+  trustHost: true,
   providers: [
     Credentials({
       credentials: {

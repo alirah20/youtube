@@ -43,12 +43,6 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# prisma (SQLite dev database, wherever DATABASE_URL points it)
-/dev.db
-/dev.db-journal
-/prisma/dev.db
-/prisma/dev.db-journal
-
 # tool-specific skill bundles installed by `prisma init`
 /.claude/skills
 /.windsurf/skills

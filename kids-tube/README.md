@@ -7,7 +7,7 @@
 ## المكوّنات
 
 - **Next.js 16 (App Router) + TypeScript + Tailwind CSS**
-- **Prisma + SQLite** لتخزين القنوات والفيديوهات المختارة وحساب الأدمن
+- **Prisma + PostgreSQL** لتخزين القنوات والفيديوهات المختارة وحساب الأدمن
 - **NextAuth (Auth.js) v5** بحساب أدمن واحد (بريد إلكتروني + كلمة مرور)
 - **YouTube Data API v3** لجلب معلومات القنوات والفيديوهات (العنوان، الصورة،
   المدة...) — الفيديوهات نفسها تُعرض عبر مشغّل يوتيوب المُدمج
@@ -18,9 +18,16 @@
 ### 1. المتطلبات
 
 - Node.js 20.9 أو أحدث
+- قاعدة بيانات PostgreSQL (محليًا عبر Docker مثلًا، أو أي خدمة استضافة)
 - مفتاح YouTube Data API v3 (مجاني): من
   [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
   فعّل خدمة **YouTube Data API v3** ثم أنشئ **API key**.
+
+لتشغيل Postgres محليًا بسرعة عبر Docker:
+
+```bash
+docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:16
+```
 
 ### 2. التثبيت
 
@@ -32,6 +39,7 @@ cp .env.example .env
 
 عدّل ملف `.env`:
 
+- `DATABASE_URL`: رابط اتصال Postgres.
 - `YOUTUBE_API_KEY`: مفتاح الـ API الذي أنشأته.
 - `AUTH_SECRET`: أنشئه بالأمر `openssl rand -base64 32`.
 - `ADMIN_EMAIL` / `ADMIN_PASSWORD`: بيانات دخول الأدمن الأولى (يمكن تغييرها
@@ -75,7 +83,7 @@ npm run dev
 - لوحة `/admin` محمية بجلسة دخول (NextAuth)، ولا يمكن الوصول لأي صفحة أدمن دون
   تسجيل الدخول.
 - غيّر `ADMIN_PASSWORD` و `AUTH_SECRET` قبل أي استخدام حقيقي، ولا ترفع ملف
-  `.env` أو `prisma/dev.db` إلى أي مستودع عام.
+  `.env` إلى أي مستودع عام.
 
 ## البناء للإنتاج
 
@@ -83,3 +91,24 @@ npm run dev
 npm run build
 npm run start
 ```
+
+- `npm run build` يشغّل `prisma generate` قبل `next build` (الكود المُولَّد من
+  Prisma غير موجود في المستودع، فيجب توليده في كل عملية بناء).
+- `npm run start` يشغّل `prisma migrate deploy` قبل `next start`، فيطبّق أي
+  ترحيلات (migrations) جديدة تلقائيًا عند إقلاع التطبيق.
+
+## النشر على Railway
+
+1. أنشئ مشروعًا جديدًا في Railway وأضف خدمة **PostgreSQL** (Add a Database).
+2. أضف خدمة من هذا المستودع (Deploy from GitHub repo).
+3. في متغيرات البيئة لخدمة التطبيق، أضف:
+   - `DATABASE_URL`: اربطها بمتغير قاعدة البيانات، مثل
+     `${{Postgres.DATABASE_URL}}`.
+   - `YOUTUBE_API_KEY`، `AUTH_SECRET`، `ADMIN_EMAIL`، `ADMIN_PASSWORD` كما في
+     `.env.example`.
+4. بعد أول نشر ناجح، شغّل مرة واحدة (من Railway → Run Command أو من الطرفية
+   المتصلة بالخدمة):
+   ```bash
+   npm run db:seed
+   ```
+   لإنشاء حساب الأدمن الأول.
