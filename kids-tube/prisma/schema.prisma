@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Channel {
+  id              String   @id @default(cuid())
+  youtubeChannelId String  @unique
+  title           String
+  handle          String?
+  description     String?
+  thumbnailUrl    String?
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  videos          Video[]
+
+  @@index([active])
+}
+
+model Video {
+  id              String   @id @default(cuid())
+  youtubeVideoId  String   @unique
+  title           String
+  description     String?
+  thumbnailUrl    String?
+  durationSeconds Int?
+  publishedAt     DateTime?
+  visible         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  channelId       String
+  channel         Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@index([channelId])
+  @@index([visible])
+}
