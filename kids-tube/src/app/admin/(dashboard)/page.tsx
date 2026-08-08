@@ -10,6 +10,8 @@ import {
   toggleChannelActiveAction,
 } from "./channel-actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminHomePage() {
   const channels = await prisma.channel.findMany({
     orderBy: { createdAt: "desc" },

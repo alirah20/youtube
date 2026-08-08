@@ -10,6 +10,8 @@ import {
   toggleVideoVisibleAction,
 } from "../../channel-actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminChannelPage({
   params,
 }: {

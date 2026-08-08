@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { VideoCard } from "@/components/VideoCard";
 
+// Always reflect the admin's current video visibility, and never query
+// the database during `next build` (it isn't reachable there).
+export const dynamic = "force-dynamic";
+
 export default async function ChannelPage({
   params,
 }: {

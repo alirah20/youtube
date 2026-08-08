@@ -3,6 +3,10 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { VideoCard } from "@/components/VideoCard";
 
+// Always reflect the admin's current channel/video whitelist, and never
+// query the database during `next build` (it isn't reachable there).
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [channels, videos] = await Promise.all([
     prisma.channel.findMany({
